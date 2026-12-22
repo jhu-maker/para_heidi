@@ -558,124 +558,162 @@
     return s + "</svg>";
   }
 
+/* ---------- Texturas de la galaxia: se pintan una sola vez, en un momento libre ---------- */
+  function brillo(r, color) {
+    var cv = document.createElement("canvas"); cv.width = cv.height = r * 2;
+    var g = cv.getContext("2d"), gr = g.createRadialGradient(r, r, 0, r, r, r);
+    gr.addColorStop(0, "rgba(" + color + ",1)"); gr.addColorStop(.18, "rgba(" + color + ",.55)"); gr.addColorStop(.5, "rgba(" + color + ",.12)"); gr.addColorStop(1, "rgba(" + color + ",0)");
+    g.fillStyle = gr; g.fillRect(0, 0, r * 2, r * 2);
+    return cv;
+  }
+  var TEX = { blanco: brillo(32, "255,244,250"), rosa: brillo(32, "255,120,180"), gal: null, cielo: null, movil: null, neb: null, lista: false };
+  var SPR_BLANCO = TEX.blanco, SPR_ROSA = TEX.rosa;
+
+  function crearGalaxia(S) {
+    var cv = document.createElement("canvas"); cv.width = cv.height = S;
+    var g = cv.getContext("2d"), c = S / 2, R = S * .48, rnd = semilla(301053), k = S / 1600;
+    function gauss() { return (rnd() + rnd() + rnd() + rnd() - 2) * 1.73; }
+    var B = .27, R0 = R * .055;
+    function brazo(r, n) { return n * Math.PI + Math.log(Math.max(r, R0) / R0) / B; }
+    g.globalCompositeOperation = "lighter";
+    var gr = g.createRadialGradient(c, c, 0, c, c, R);
+    gr.addColorStop(0, "rgba(255,220,236,.55)"); gr.addColorStop(.1, "rgba(255,150,196,.3)"); gr.addColorStop(.32, "rgba(214,84,152,.13)"); gr.addColorStop(.7, "rgba(130,42,112,.05)"); gr.addColorStop(1, "rgba(0,0,0,0)");
+    g.fillStyle = gr; g.fillRect(0, 0, S, S);
+    var N = Math.round(S * S / 55), i, r, th, t, q, col, a, sz;
+    var COLORES = ["255,234,218", "255,214,228", "205,222,255", "255,162,206", "242,112,178", "255,228,238"], grupos = COLORES.map(function () { return []; });
+    for (i = 0; i < N; i++) {
+      var enBrazo = rnd() < .74;
+      r = R * Math.min(1, -Math.log(1 - rnd() * .995) / 3.1);
+      t = r / R;
+      th = enBrazo ? brazo(r, i % 2) + gauss() * (.2 + .32 * (1 - t)) : rnd() * Math.PI * 2;
+      q = rnd();
+      col = t < .11 ? (q < .5 ? 0 : 1) : q < .1 ? 2 : q < .52 ? 3 : q < .8 ? 4 : 5;
+      a = (enBrazo ? .55 : .28) * (.3 + rnd() * .7) * (1 - t * .5);
+      sz = (rnd() < .05 ? 2.4 : 1.15) * k;
+      grupos[col].push(c + Math.cos(th) * r, c + Math.sin(th) * r, sz, a);
+    }
+    grupos.forEach(function (gp, n) {
+      g.fillStyle = "rgb(" + COLORES[n] + ")";
+      for (var j = 0; j < gp.length; j += 4) { g.globalAlpha = gp[j + 3]; g.fillRect(gp[j], gp[j + 1], gp[j + 2], gp[j + 2]); }
+    });
+    g.globalAlpha = 1;
+    // nubes de gas rosado donde nacen estrellas
+    for (i = 0; i < 220; i++) {
+      r = R * (.16 + rnd() * .8); th = brazo(r, i % 2) + gauss() * .1;
+      sz = (5 + rnd() * 14) * k;
+      g.globalAlpha = .25 + rnd() * .4;
+      g.drawImage(rnd() < .8 ? SPR_ROSA : SPR_BLANCO, c + Math.cos(th) * r - sz, c + Math.sin(th) * r - sz, sz * 2, sz * 2);
+    }
+    g.globalAlpha = 1;
+    // polvo oscuro siguiendo el borde interno de los brazos
+    var polvo = document.createElement("canvas"); polvo.width = polvo.height = S;
+    var pg = polvo.getContext("2d"); pg.fillStyle = "rgb(28,6,22)";
+    for (i = 0; i < N / 5; i++) {
+      r = R * (.07 + Math.pow(rnd(), .85) * .78); th = brazo(r, i % 2) - .34 + gauss() * .08;
+      sz = (2 + rnd() * 5) * k;
+      pg.globalAlpha = .05 + rnd() * .08;
+      pg.fillRect(c + Math.cos(th) * r, c + Math.sin(th) * r, sz, sz);
+    }
+    g.globalCompositeOperation = "source-over";
+    if ("filter" in g) g.filter = "blur(" + (1.6 * k).toFixed(1) + "px)";
+    g.drawImage(polvo, 0, 0);
+    if ("filter" in g) g.filter = "none";
+    // núcleo
+    g.globalCompositeOperation = "lighter";
+    gr = g.createRadialGradient(c, c, 0, c, c, R * .17);
+    gr.addColorStop(0, "rgba(255,255,255,.95)"); gr.addColorStop(.22, "rgba(255,238,244,.72)"); gr.addColorStop(.6, "rgba(255,170,206,.24)"); gr.addColorStop(1, "rgba(255,120,180,0)");
+    g.fillStyle = gr; g.fillRect(0, 0, S, S);
+    return cv;
+  }
+
+  function crearCielo(Q, neb) {
+    var cv = document.createElement("canvas"); cv.width = cv.height = Q;
+    var g = cv.getContext("2d"), c = Q / 2, rnd = semilla(2105), k = Q / 2400, i, x, y, r;
+    var gr = g.createRadialGradient(c, c, 0, c, c, c);
+    gr.addColorStop(0, "#1e0b26"); gr.addColorStop(.45, "#12071a"); gr.addColorStop(1, "#05020a");
+    g.fillStyle = gr; g.fillRect(0, 0, Q, Q);
+    g.globalCompositeOperation = "lighter";
+    var NUBES = ["255,92,160", "255,92,160", "214,96,220", "255,150,190", "120,140,255"];
+    for (i = 0; i < 30; i++) {
+      x = rnd() * Q; y = rnd() * Q; r = Q * (.05 + rnd() * .16);
+      gr = g.createRadialGradient(x, y, 0, x, y, r);
+      gr.addColorStop(0, "rgba(" + NUBES[i % NUBES.length] + "," + (.03 + rnd() * .05).toFixed(3) + ")"); gr.addColorStop(1, "rgba(0,0,0,0)");
+      g.fillStyle = gr; g.fillRect(x - r, y - r, r * 2, r * 2);
+    }
+    if (neb && neb.naturalWidth) {
+      g.save();
+      if ("filter" in g) g.filter = "hue-rotate(-38deg) saturate(1.15)";
+      [[.2, .22, .34, .5], [.78, .7, .26, -.9], [.7, .18, .18, 2.2]].forEach(function (p) {
+        var w = Math.round(Q * p[2]), h = Math.round(w * neb.naturalHeight / neb.naturalWidth);
+        // la foto se desvanece en los bordes para que no se note el recuadro
+        var tmp = document.createElement("canvas"); tmp.width = w; tmp.height = h;
+        var t = tmp.getContext("2d"); t.drawImage(neb, 0, 0, w, h);
+        t.globalCompositeOperation = "destination-in";
+        t.translate(w / 2, h / 2); t.scale(1, h / w);
+        var m = t.createRadialGradient(0, 0, 0, 0, 0, w / 2);
+        m.addColorStop(0, "rgba(0,0,0,1)"); m.addColorStop(.55, "rgba(0,0,0,.6)"); m.addColorStop(1, "rgba(0,0,0,0)");
+        t.fillStyle = m; t.fillRect(-w / 2, -w / 2, w, w);
+        g.save(); g.translate(Q * p[0], Q * p[1]); g.rotate(p[3]); g.globalAlpha = .2;
+        g.drawImage(tmp, -w / 2, -h / 2, w, h); g.restore();
+      });
+      g.restore();
+    }
+    var N = Math.round(Q * Q / 650);
+    var COL = ["255,200,222", "200,215,255", "255,250,252"], gr2 = [[], [], []];
+    for (i = 0; i < N; i++) {
+      var m = Math.pow(rnd(), 3.2);
+      var col = rnd() < .2 ? 0 : rnd() < .15 ? 1 : 2;
+      var s = (.6 + m * 1.6) * k * 1.4;
+      gr2[col].push(rnd() * Q, rnd() * Q, s, .18 + m * .82);
+    }
+    gr2.forEach(function (gp, n) {
+      g.fillStyle = "rgb(" + COL[n] + ")";
+      for (var j = 0; j < gp.length; j += 4) { g.globalAlpha = gp[j + 3]; g.fillRect(gp[j], gp[j + 1], gp[j + 2], gp[j + 2]); }
+    });
+    g.globalAlpha = 1;
+    for (i = 0; i < 46; i++) {
+      x = rnd() * Q; y = rnd() * Q; r = (6 + rnd() * 10) * k * 1.4;
+      g.globalAlpha = .7; g.drawImage(rnd() < .45 ? SPR_ROSA : SPR_BLANCO, x - r, y - r, r * 2, r * 2);
+      g.globalAlpha = .35; g.strokeStyle = "rgba(255,236,246,1)"; g.lineWidth = .7 * k * 1.4;
+      g.beginPath(); g.moveTo(x - r * 1.6, y); g.lineTo(x + r * 1.6, y); g.moveTo(x, y - r * 1.6); g.lineTo(x, y + r * 1.6); g.stroke();
+    }
+    g.globalAlpha = 1;
+    return cv;
+  }
+
+  // Prepara las texturas antes de llegar a la galaxia, cuando el navegador está libre
+  function prepararTexturas(listo) {
+    var movil = (document.documentElement.clientWidth || window.innerWidth) < 700;
+    if (TEX.lista && TEX.movil === movil) { if (listo) listo(); return; }
+    function pintar() {
+      if (TEX.lista && TEX.movil === movil) { if (listo) listo(); return; }
+      if (!TEX.gal || TEX.movil !== movil) TEX.gal = crearGalaxia(movil ? 1200 : 1800);
+      TEX.cielo = crearCielo(movil ? 1700 : 2400, TEX.neb);
+      TEX.movil = movil; TEX.lista = true;
+      if (listo) listo();
+    }
+    if (TEX.neb !== null) { pintar(); return; }
+    (TEX.esperan = TEX.esperan || []).push(pintar);
+    if (TEX.esperan.length > 1) return;
+    var neb = new Image();
+    function seguir(ok) { TEX.neb = ok ? neb : false; var l = TEX.esperan; TEX.esperan = null; l.forEach(function (f) { f(); }); }
+    neb.onload = function () { seguir(true); };
+    neb.onerror = function () { seguir(false); };
+    neb.src = "imagenes/nebulosa-laguna.jpg";
+  }
+  function prepararEnReposo() {
+    if (TEX.lista) return;
+    var ric = window.requestIdleCallback || function (f) { return setTimeout(f, 200); };
+    ric(function () { prepararTexturas(); }, { timeout: 2500 });
+  }
+
   function initGalaxia() {
     var etapa = $(".etapa-galaxia"), cont = $("#galaxia"), canvas = $("#cielo"), c2 = canvas.getContext("2d");
     var capa = $("#planetas"), capaE = $("#estrellas-msg"), capaC = $("#constelaciones"), burbuja = $("#burbuja");
     var visitados = {}, signosVistos = {};
     try { visitados = JSON.parse(localStorage.getItem(CLAVE + "-planetas")) || {}; } catch (e) {}
 
-    /* ---------- Texturas pintadas una sola vez ---------- */
-    function brillo(r, color) {
-      var cv = document.createElement("canvas"); cv.width = cv.height = r * 2;
-      var g = cv.getContext("2d"), gr = g.createRadialGradient(r, r, 0, r, r, r);
-      gr.addColorStop(0, "rgba(" + color + ",1)"); gr.addColorStop(.18, "rgba(" + color + ",.55)"); gr.addColorStop(.5, "rgba(" + color + ",.12)"); gr.addColorStop(1, "rgba(" + color + ",0)");
-      g.fillStyle = gr; g.fillRect(0, 0, r * 2, r * 2);
-      return cv;
-    }
-    var SPR_BLANCO = brillo(32, "255,244,250"), SPR_ROSA = brillo(32, "255,120,180");
-
-    function crearGalaxia(S) {
-      var cv = document.createElement("canvas"); cv.width = cv.height = S;
-      var g = cv.getContext("2d"), c = S / 2, R = S * .48, rnd = semilla(301053), k = S / 1600;
-      function gauss() { return (rnd() + rnd() + rnd() + rnd() - 2) * 1.73; }
-      var B = .27, R0 = R * .055;
-      function brazo(r, n) { return n * Math.PI + Math.log(Math.max(r, R0) / R0) / B; }
-      g.globalCompositeOperation = "lighter";
-      var gr = g.createRadialGradient(c, c, 0, c, c, R);
-      gr.addColorStop(0, "rgba(255,220,236,.55)"); gr.addColorStop(.1, "rgba(255,150,196,.3)"); gr.addColorStop(.32, "rgba(214,84,152,.13)"); gr.addColorStop(.7, "rgba(130,42,112,.05)"); gr.addColorStop(1, "rgba(0,0,0,0)");
-      g.fillStyle = gr; g.fillRect(0, 0, S, S);
-      var N = Math.round(S * S / 55), i, r, th, t, q, col, a, sz;
-      for (i = 0; i < N; i++) {
-        var enBrazo = rnd() < .74;
-        r = R * Math.min(1, -Math.log(1 - rnd() * .995) / 3.1);
-        t = r / R;
-        th = enBrazo ? brazo(r, i % 2) + gauss() * (.2 + .32 * (1 - t)) : rnd() * Math.PI * 2;
-        q = rnd();
-        if (t < .11) col = q < .5 ? "255,234,218" : "255,214,228";
-        else if (q < .1) col = "205,222,255";
-        else if (q < .52) col = "255,162,206";
-        else if (q < .8) col = "242,112,178";
-        else col = "255,228,238";
-        a = (enBrazo ? .55 : .28) * (.3 + rnd() * .7) * (1 - t * .5);
-        sz = (rnd() < .05 ? 2.4 : 1.15) * k;
-        g.fillStyle = "rgba(" + col + "," + a.toFixed(3) + ")";
-        g.fillRect(c + Math.cos(th) * r, c + Math.sin(th) * r, sz, sz);
-      }
-      // nubes de gas rosado donde nacen estrellas
-      for (i = 0; i < 220; i++) {
-        r = R * (.16 + rnd() * .8); th = brazo(r, i % 2) + gauss() * .1;
-        sz = (5 + rnd() * 14) * k;
-        g.globalAlpha = .25 + rnd() * .4;
-        g.drawImage(rnd() < .8 ? SPR_ROSA : SPR_BLANCO, c + Math.cos(th) * r - sz, c + Math.sin(th) * r - sz, sz * 2, sz * 2);
-      }
-      g.globalAlpha = 1;
-      // polvo oscuro siguiendo el borde interno de los brazos
-      g.globalCompositeOperation = "source-over";
-      if ("filter" in g) g.filter = "blur(" + (1.6 * k).toFixed(1) + "px)";
-      for (i = 0; i < N / 5; i++) {
-        r = R * (.07 + Math.pow(rnd(), .85) * .78); th = brazo(r, i % 2) - .34 + gauss() * .08;
-        sz = (2 + rnd() * 5) * k;
-        g.fillStyle = "rgba(28,6,22," + (.05 + rnd() * .08).toFixed(3) + ")";
-        g.fillRect(c + Math.cos(th) * r, c + Math.sin(th) * r, sz, sz);
-      }
-      if ("filter" in g) g.filter = "none";
-      // núcleo
-      g.globalCompositeOperation = "lighter";
-      gr = g.createRadialGradient(c, c, 0, c, c, R * .17);
-      gr.addColorStop(0, "rgba(255,255,255,.95)"); gr.addColorStop(.22, "rgba(255,238,244,.72)"); gr.addColorStop(.6, "rgba(255,170,206,.24)"); gr.addColorStop(1, "rgba(255,120,180,0)");
-      g.fillStyle = gr; g.fillRect(0, 0, S, S);
-      return cv;
-    }
-
-    function crearCielo(Q, neb) {
-      var cv = document.createElement("canvas"); cv.width = cv.height = Q;
-      var g = cv.getContext("2d"), c = Q / 2, rnd = semilla(2105), k = Q / 2400, i, x, y, r;
-      var gr = g.createRadialGradient(c, c, 0, c, c, c);
-      gr.addColorStop(0, "#1e0b26"); gr.addColorStop(.45, "#12071a"); gr.addColorStop(1, "#05020a");
-      g.fillStyle = gr; g.fillRect(0, 0, Q, Q);
-      g.globalCompositeOperation = "lighter";
-      var NUBES = ["255,92,160", "255,92,160", "214,96,220", "255,150,190", "120,140,255"];
-      for (i = 0; i < 30; i++) {
-        x = rnd() * Q; y = rnd() * Q; r = Q * (.05 + rnd() * .16);
-        gr = g.createRadialGradient(x, y, 0, x, y, r);
-        gr.addColorStop(0, "rgba(" + NUBES[i % NUBES.length] + "," + (.03 + rnd() * .05).toFixed(3) + ")"); gr.addColorStop(1, "rgba(0,0,0,0)");
-        g.fillStyle = gr; g.fillRect(x - r, y - r, r * 2, r * 2);
-      }
-      if (neb && neb.naturalWidth) {
-        g.save();
-        if ("filter" in g) g.filter = "hue-rotate(-38deg) saturate(1.15)";
-        [[.2, .22, .34, .5], [.78, .7, .26, -.9], [.7, .18, .18, 2.2]].forEach(function (p) {
-          var w = Math.round(Q * p[2]), h = Math.round(w * neb.naturalHeight / neb.naturalWidth);
-          // la foto se desvanece en los bordes para que no se note el recuadro
-          var tmp = document.createElement("canvas"); tmp.width = w; tmp.height = h;
-          var t = tmp.getContext("2d"); t.drawImage(neb, 0, 0, w, h);
-          t.globalCompositeOperation = "destination-in";
-          t.translate(w / 2, h / 2); t.scale(1, h / w);
-          var m = t.createRadialGradient(0, 0, 0, 0, 0, w / 2);
-          m.addColorStop(0, "rgba(0,0,0,1)"); m.addColorStop(.55, "rgba(0,0,0,.6)"); m.addColorStop(1, "rgba(0,0,0,0)");
-          t.fillStyle = m; t.fillRect(-w / 2, -w / 2, w, w);
-          g.save(); g.translate(Q * p[0], Q * p[1]); g.rotate(p[3]); g.globalAlpha = .2;
-          g.drawImage(tmp, -w / 2, -h / 2, w, h); g.restore();
-        });
-        g.restore();
-      }
-      var N = Math.round(Q * Q / 650);
-      for (i = 0; i < N; i++) {
-        var m = Math.pow(rnd(), 3.2);
-        var col = rnd() < .2 ? "255,200,222" : rnd() < .15 ? "200,215,255" : "255,250,252";
-        g.fillStyle = "rgba(" + col + "," + (.18 + m * .82).toFixed(3) + ")";
-        var s = (.6 + m * 1.6) * k * 1.4;
-        g.fillRect(rnd() * Q, rnd() * Q, s, s);
-      }
-      for (i = 0; i < 46; i++) {
-        x = rnd() * Q; y = rnd() * Q; r = (6 + rnd() * 10) * k * 1.4;
-        g.globalAlpha = .7; g.drawImage(rnd() < .45 ? SPR_ROSA : SPR_BLANCO, x - r, y - r, r * 2, r * 2);
-        g.globalAlpha = .35; g.strokeStyle = "rgba(255,236,246,1)"; g.lineWidth = .7 * k * 1.4;
-        g.beginPath(); g.moveTo(x - r * 1.6, y); g.lineTo(x + r * 1.6, y); g.moveTo(x, y - r * 1.6); g.lineTo(x, y + r * 1.6); g.stroke();
-      }
-      g.globalAlpha = 1;
-      return cv;
-    }
+    var SPR_BLANCO = TEX.blanco, SPR_ROSA = TEX.rosa;
 
     /* ---------- Cuerpos que giran alrededor del centro ---------- */
     var cuerpos = [], sol = null;
@@ -750,9 +788,7 @@
 
     /* ---------- Medidas ---------- */
     var EW = 0, EH = 0, cw = 0, ch = 0, gx = 0, gy = 0, A = 300, TILT = .42, PA = -.1, RG = 600, DC = 900, dpr = 1, movil = false;
-    var texGal = null, texCielo = null, neb = new Image(), titilan = [];
-    neb.onload = neb.onerror = function () { if (texCielo) texCielo = crearCielo(movil ? 1700 : 2400, neb); };
-    neb.src = "imagenes/nebulosa-laguna.jpg";
+    var titilan = [];
 
     function medir() {
       EW = etapa.clientWidth; EH = etapa.offsetHeight;
@@ -767,8 +803,6 @@
       A = Math.min(cw * (movil ? .46 : .4), ch * .4 / TILT);
       RG = Math.max(cw, ch) * (movil ? .66 : .52);
       DC = Math.hypot(Math.max(gx, EW - gx), Math.max(gy, EH - gy)) + 10;
-      if (!texGal) texGal = crearGalaxia(movil ? 1200 : 1800);
-      if (!texCielo) texCielo = crearCielo(movil ? 1700 : 2400, neb.complete ? neb : null);
       var esc = Math.max(.62, Math.min(1.05, cw / 900));
       sol.el.style.setProperty("--t", Math.round(sol.tam * esc) + "px");
       cuerpos.forEach(function (o) { o.el.style.setProperty("--t", Math.round(o.tam * (o.estrella ? Math.max(.85, esc) : esc)) + "px"); });
@@ -832,11 +866,11 @@
       g.globalCompositeOperation = "source-over"; g.globalAlpha = 1;
       g.fillStyle = "#06030b"; g.fillRect(0, 0, EW, EH);
       // cielo lejano que gira lento
-      g.save(); g.translate(gx, gy); g.rotate(angCielo); g.drawImage(texCielo, -DC, -DC, DC * 2, DC * 2); g.restore();
+      g.save(); g.translate(gx, gy); g.rotate(angCielo); g.drawImage(TEX.cielo, -DC, -DC, DC * 2, DC * 2); g.restore();
       // la galaxia espiral, inclinada
       g.save(); g.globalCompositeOperation = "lighter";
       g.translate(gx, gy); g.rotate(PA); g.scale(1, TILT); g.rotate(angGal);
-      g.drawImage(texGal, -RG, -RG, RG * 2, RG * 2);
+      g.drawImage(TEX.gal, -RG, -RG, RG * 2, RG * 2);
       g.restore();
       // resplandor del centro
       g.save(); g.globalCompositeOperation = "lighter";
@@ -906,7 +940,7 @@
         o.x = cw / 2 + X; o.y = ch / 2 + Y;
         var sc = (o.estrella ? .85 : .8) + .26 * (prof + 1) / 2;
         o.el.style.transform = "translate(" + o.x.toFixed(1) + "px," + o.y.toFixed(1) + "px) translate(-50%,-50%) scale(" + sc.toFixed(3) + ")";
-        o.el.style.zIndex = prof > 0 ? 7 : 3;
+        var z = prof > 0 ? 7 : 3; if (o.z !== z) { o.z = z; o.el.style.zIndex = z; }
         if (o.luz) o.luz.style.transform = "rotate(" + (Math.atan2(-Y, -X) * 180 / Math.PI).toFixed(1) + "deg)";
       }
       if (!burbuja.hidden) colocarBurbuja();
@@ -927,10 +961,12 @@
       }
     }
 
-    window.addEventListener("resize", function () { if (galaxiaActiva) medir(); });
+    window.addEventListener("resize", function () { if (galaxiaActiva) prepararTexturas(medir); });
     ALENTRAR[5] = function () {
       galaxiaActiva = true; ultimo = 0;
-      requestAnimationFrame(function () { medir(); if (!galaxiaAnim) galaxiaAnim = requestAnimationFrame(cuadro); });
+      prepararTexturas(function () {
+        requestAnimationFrame(function () { if (!galaxiaActiva) return; medir(); if (!galaxiaAnim) galaxiaAnim = requestAnimationFrame(cuadro); });
+      });
     };
     revisar();
   }
@@ -1092,6 +1128,8 @@
     });
   }
 
+  ALENTRAR[4] = prepararEnReposo;
+  if (estado.alcanzada >= 4) window.addEventListener("load", prepararEnReposo);
   var INICIOS = { 0: initBienvenida, 1: initHistoria, 2: initGaleria, 3: initQuiz, 4: initMemoria, 5: initGalaxia, 6: initTesoro, 7: initRazones, 8: initCartas, 9: initCierre };
   mostrar(leerHash());
 })();

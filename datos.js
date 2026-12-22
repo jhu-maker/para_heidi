@@ -186,17 +186,17 @@ window.DATOS = {
   /* ---------- 7. Galaxia ---------- */
   galaxia: {
     planetas: [
-      { id: "sol", img: "imagenes/circulos/sol.jpg", alt: "El Sol, una esfera de fuego naranja",
+      { id: "sol", img: "imagenes/planetas/sol.jpg", alt: "El Sol, una esfera de fuego naranja",
         nombre: "La estrella Sol", mensaje: "Este es el centro de mi universo. Brilla como tú cuando sales a la playa: con calor, luz y una sonrisa que contagia." },
-      { id: "mar", img: "imagenes/circulos/tierra.jpg", alt: "Un planeta azul cubierto de mar y nubes",
+      { id: "mar", img: "imagenes/planetas/tierra.jpg", alt: "Un planeta azul cubierto de mar y nubes",
         nombre: "Planeta Mar Celeste", mensaje: "Un planeta cubierto de agua, para que nunca te falte un lugar donde nadar. Aquí las olas siempre llegan suaves." },
-      { id: "peonia", img: "imagenes/circulos/peonia.jpg", alt: "Planeta hecho de una peonía rosada",
+      { id: "peonia", img: "imagenes/planetas/peonia.jpg", alt: "Planeta hecho de una peonía rosada",
         nombre: "Planeta Peonía", mensaje: "Sus anillos son pétalos rosados. Cada vez que gira, florece un \"te amo\" nuevo." },
-      { id: "patitas", img: "imagenes/circulos/cachorro.jpg", alt: "Un cachorrito jugando en el mar",
+      { id: "patitas", img: "imagenes/planetas/cachorro.jpg", alt: "Un cachorrito jugando en el mar",
         nombre: "Planeta Patitas", mensaje: "Habitado por perritos que mueven la cola todo el día. Todos te conocen y todos quieren que los acaricies." },
-      { id: "aguaje", img: "imagenes/circulos/aguaje.jpg", alt: "Luna de frutos de aguaje",
+      { id: "aguaje", img: "imagenes/planetas/aguaje.jpg", alt: "Luna de frutos de aguaje",
         nombre: "Luna de Aguaje", mensaje: "Una luna dulce, con escamitas, que sabe a tarde amazónica. Para que nunca te falte tu fruta favorita." },
-      { id: "tacacho", img: "imagenes/circulos/tacacho.jpg", alt: "Tacacho con cecina",
+      { id: "tacacho", img: "imagenes/planetas/tacacho.jpg", alt: "Tacacho con cecina",
         nombre: "Asteroide Tacacho", mensaje: "Pequeño, redondito y crujiente, viene acompañado de su lunita de cecina. Un desayuno espacial solo para ti." },
     ],
     estrellas: [

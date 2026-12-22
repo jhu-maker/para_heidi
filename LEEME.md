@@ -47,7 +47,8 @@ Copia el video (`.mp4`) a la carpeta `videos` y añade una línea en `videos: [ 
 
 ## Imágenes decorativas, tipografías y créditos
 - `imagenes/`: fotos con licencia libre (playa, mar, perritos, peonías, aguaje, tacacho, sol, Tierra, Vía Láctea y nebulosa) descargadas de Wikimedia Commons y guardadas aquí, así que la página no depende de internet. Son ilustrativas: no son recuerdos de ustedes y ninguna muestra personas.
-- `imagenes/circulos/`: recortes cuadrados de esas fotos (planetas de la galaxia, tarjetas de memoria, flor de la portada).
+- `imagenes/circulos/`: recortes cuadrados de esas fotos (tarjetas de memoria, flor de la portada).
+- `imagenes/planetas/`: los mismos recortes en 300 px, para que la galaxia cargue rápido.
 - `fuentes/`: las tipografías Cormorant Garamond (títulos) y Nunito (textos), con licencia SIL OFL.
 - `creditos.js` y `CREDITOS.md`: autor, licencia y enlace de cada imagen y tipografía. La lista también aparece en la página, al final de la última etapa.
 

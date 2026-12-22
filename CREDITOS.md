@@ -1,6 +1,6 @@
 # Créditos de imágenes y tipografías
 
-Las fotos de playa, perritos, peonías, comida y espacio son **ilustrativas**: vienen de Wikimedia Commons con licencias libres y **no son recuerdos personales**. Ninguna muestra personas. Se redimensionaron y algunas se recortaron (en `imagenes/circulos/` hay recortes cuadrados de las mismas fotos). La escena del tesoro (`imagenes/escena-tesoro.jpg`) es un montaje hecho con varias de estas fotos; el script que la genera está en `herramientas/crear-escena-tesoro.py`. La galaxia, sus estrellas y las constelaciones se dibujan con código, no son fotos. Las fotos personales de `fotos/` y `videos/` son tuyas y no salen de esta carpeta.
+Las fotos de playa, perritos, peonías, comida y espacio son **ilustrativas**: vienen de Wikimedia Commons con licencias libres y **no son recuerdos personales**. Ninguna muestra personas. Se redimensionaron y algunas se recortaron (en `imagenes/circulos/` hay recortes cuadrados de las mismas fotos, y en `imagenes/planetas/` versiones pequeñas de esos recortes para la galaxia). La escena del tesoro (`imagenes/escena-tesoro.jpg`) es un montaje hecho con varias de estas fotos; el script que la genera está en `herramientas/crear-escena-tesoro.py`. La galaxia, sus estrellas y las constelaciones se dibujan con código, no son fotos. Las fotos personales de `fotos/` y `videos/` son tuyas y no salen de esta carpeta.
 
 Las obras con licencia CC BY-SA (y el montaje que usa algunas de ellas) se comparten con la misma licencia.
 

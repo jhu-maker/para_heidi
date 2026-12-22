@@ -403,7 +403,7 @@ main { outline: none; }
 .etiqueta {
   position: absolute; left: 50%; top: calc(100% + 6px); transform: translateX(-50%); white-space: nowrap; z-index: 3; pointer-events: none;
   font-size: .74rem; font-weight: 800; letter-spacing: .04em; color: #fff;
-  background: rgba(40, 8, 34, .55); backdrop-filter: blur(6px); -webkit-backdrop-filter: blur(6px); border: 1px solid rgba(255, 190, 220, .28); padding: 2px 10px; border-radius: 999px;
+  background: rgba(40, 8, 34, .74); border: 1px solid rgba(255, 190, 220, .28); padding: 2px 10px; border-radius: 999px;
 }
 .planeta.visitado .etiqueta::before, .constelacion.visitado .etiqueta::before { content: "✓ "; color: var(--rosa-200); }
 .estrella-msg { width: var(--t, 36px); height: var(--t, 36px); z-index: 4; }
@@ -411,7 +411,7 @@ main { outline: none; }
 .estrella-msg.vista svg { animation: none; opacity: .85; }
 .estrella-msg.vista svg path { fill: var(--rosa-200); }
 .constelacion { position: absolute; transform: translate(-50%, -50%); border: 0; padding: 0; background: none; cursor: pointer; border-radius: 22px; z-index: 2; }
-.constelacion .etiqueta { top: 100%; background: rgba(90, 20, 60, .5); }
+.constelacion .etiqueta { top: 100%; background: rgba(70, 16, 50, .72); }
 .constelacion:hover, .constelacion:focus-visible { background: radial-gradient(closest-side, rgba(255, 150, 200, .14), transparent); }
 .burbuja {
   position: absolute; z-index: 9; width: max-content; max-width: 250px; transform: translate(-50%, calc(-100% - 24px));
@@ -423,10 +423,10 @@ main { outline: none; }
 .final-galaxia {
   position: absolute; left: 50%; bottom: 8px; transform: translateX(-50%); width: min(92%, 560px); z-index: 8; pointer-events: none; margin: 0;
   text-align: center; font-family: var(--display); font-style: italic; font-size: clamp(1.1rem, 2.8vw, 1.45rem); color: #fff;
-  background: rgba(60, 10, 44, .5); backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px); border: 1px solid rgba(255, 190, 220, .3);
+  background: rgba(52, 10, 40, .78); border: 1px solid rgba(255, 190, 220, .3);
   padding: 12px 18px; border-radius: 18px; animation: fundido 1.2s var(--suave);
 }
-.estado-juego.clara { color: #fff; display: table; margin: 18px auto 0; background: rgba(60, 10, 44, .55); backdrop-filter: blur(6px); -webkit-backdrop-filter: blur(6px); border: 1px solid rgba(255, 190, 220, .25); padding: 7px 20px; border-radius: 999px; }
+.estado-juego.clara { color: #fff; display: table; margin: 18px auto 0; background: rgba(52, 10, 40, .78); border: 1px solid rgba(255, 190, 220, .25); padding: 7px 20px; border-radius: 999px; }
 @media (max-width: 700px) { .etapa-galaxia.activa { padding-left: 10px; padding-right: 10px; } .galaxia { height: min(76vh, 680px); min-height: 520px; } .etiqueta { font-size: .66rem; padding: 1px 8px; } }
 
 /* ===== 6 · Tesoro ===== */
