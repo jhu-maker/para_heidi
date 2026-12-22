@@ -83,11 +83,18 @@ sol(300, 215)
 
 # ---------- Perrito caminando en el agua (orilla izquierda) ----------
 perro = Image.open(D + "/perro-olas.jpg").convert("RGB")
-pol = [(330, 40), (450, 30), (620, 0), (730, 10), (735, 250), (720, 420), (700, 560), (700, 600), (640, 610), (560, 560), (520, 700), (505, 760), (440, 760), (420, 560), (345, 380), (330, 200)]
-mp = mascara_color(perro, lambda p: (p[0] - p[2] > 36 and p[0] > 105) or (p[0] < 70 and p[1] < 70 and p[2] < 70), pol, cierre=9, apertura=3, blur=1.6)
-perro = transferir(perro, (300, 620, 700, 760), mp, fuerza=0.12)
-perro = tono(perro, (300, 620, 700, 760), 0.05)
-pw = 228
+# silueta completa del perro trazada a mano (cabeza, orejas, cuerpo y patas delanteras)
+SILUETA = [(388, 46), (430, 52), (470, 72), (492, 38), (540, 20), (600, 16), (622, 6), (668, 2), (702, 14), (716, 40),
+           (708, 70), (714, 120), (718, 180), (708, 230), (716, 270), (712, 330), (704, 400), (692, 460), (688, 500),
+           (690, 545), (682, 575), (650, 586), (618, 578), (602, 550), (596, 520), (565, 528), (540, 548), (515, 590),
+           (506, 650), (508, 715), (504, 750), (474, 752), (458, 712), (448, 640), (438, 575), (420, 505), (392, 440),
+           (362, 380), (346, 320), (346, 262), (358, 210), (382, 170), (418, 144), (452, 132), (444, 108), (420, 80)]
+mp = Image.new("L", perro.size, 0)
+ImageDraw.Draw(mp).polygon(SILUETA, fill=255)
+mp = mp.filter(ImageFilter.GaussianBlur(2.2))
+perro = transferir(perro, (300, 620, 700, 760), mp, fuerza=0.1)
+perro = tono(perro, (300, 620, 700, 760), 0.04)
+pw = 236
 ph = int(perro.height * pw / perro.width)
 perro_s = perro.resize((pw, ph), Image.LANCZOS)
 mp_s = mp.resize((pw, ph), Image.LANCZOS)
@@ -96,7 +103,7 @@ bbox = mp_s.getbbox()
 perro_s, mp_s = perro_s.crop(bbox), mp_s.crop(bbox)
 # las patas se pierden en el agua: desvanecer abajo
 fade = Image.linear_gradient("L").resize(mp_s.size)
-fade = fade.point(lambda v: 255 if v < 212 else int(255 * max(0, (255 - v) / 43)))
+fade = fade.point(lambda v: 255 if v < 200 else int(255 * max(0, (255 - v) / 55)))
 mp_s = ImageChops.multiply(mp_s, fade)
 dx, dy = 450, 768 - mp_s.height
 sombra(dx + mp_s.width // 2, 762, 70, 12, 70, 10)
