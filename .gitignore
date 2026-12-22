@@ -1,0 +1,9 @@
+# La canción tiene derechos de autor: no se sube a un repositorio público.
+# Sin el archivo, el botón de Música toca la melodía de cajita musical.
+# Si decides subirla igual, borra la línea de abajo.
+musica/*.mp3
+
+# Archivos del sistema
+Thumbs.db
+desktop.ini
+.DS_Store

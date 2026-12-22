@@ -1,0 +1,245 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="robots" content="noindex, nofollow">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Para Heidi, con amor</title>
+  <meta name="theme-color" content="#eaf6fd">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='90'%3E%F0%9F%8C%B8%3C/text%3E%3C/svg%3E">
+  <link rel="preload" href="fuentes/cormorant.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="fuentes/nunito.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="estilos.css">
+</head>
+<body>
+  <a class="saltar" href="#principal">Ir al contenido</a>
+
+  <div id="avisos" class="avisos" hidden></div>
+
+  <header class="barra">
+    <button class="btn-icono" id="btn-menu" aria-label="Abrir menú de etapas" aria-expanded="false" aria-controls="menu">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h10M4 17h16"/></svg>
+    </button>
+    <div class="progreso" aria-label="Progreso del recorrido">
+      <span class="progreso-texto" id="progreso-texto">Etapa 1 de 10</span>
+      <div class="progreso-linea" aria-hidden="true"><span id="progreso-relleno"></span></div>
+      <ol class="puntos" id="puntos"></ol>
+    </div>
+    <button class="btn-musica" id="btn-musica" aria-pressed="false">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 18V5l11-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="17" cy="16" r="3"/></svg>
+      <span id="musica-estado">Música</span>
+    </button>
+  </header>
+
+  <nav class="menu" id="menu" hidden aria-label="Etapas">
+    <div class="menu-caja">
+      <p class="pre">Nuestro recorrido</p>
+      <h2>Etapas</h2>
+      <ol id="menu-lista"></ol>
+      <div class="menu-musica">
+        <label for="volumen">Volumen de la música</label>
+        <input type="range" id="volumen" min="0" max="1" step="0.05" value="0.5">
+      </div>
+      <button class="btn suave" id="btn-cerrar-menu">Cerrar</button>
+    </div>
+  </nav>
+
+  <main id="principal" tabindex="-1">
+
+    <!-- 0. Bienvenida -->
+    <section class="etapa etapa-portada" data-etapa="0" data-nombre="Bienvenida">
+      <div class="portada-fondo" aria-hidden="true"></div>
+      <div class="portada">
+        <figure class="portada-flor">
+          <img src="imagenes/circulos/peonia.jpg" alt="Una peonía rosada, su flor favorita" width="560" height="560">
+        </figure>
+        <div class="portada-texto">
+          <p class="pre">Un pequeño mundo hecho para</p>
+          <h1 class="nombre" id="nombre-titulo">Heidi</h1>
+          <p class="saludo" id="saludo"></p>
+          <p class="mensaje-bienvenida" id="mensaje-bienvenida"></p>
+          <p class="contador" id="contador" hidden></p>
+          <button class="btn grande" id="btn-empezar">Comenzar nuestro recorrido</button>
+          <p class="nota-suave">Cada etapa que completes abre la siguiente. Puedes volver atrás cuando quieras.</p>
+        </div>
+      </div>
+      <ul class="portada-etapas" aria-label="Lo que encontrarás">
+        <li>Recuerdos</li><li>Juegos</li><li>Una galaxia</li><li>Cartas</li>
+      </ul>
+    </section>
+
+    <!-- 1. Historia -->
+    <section class="etapa" data-etapa="1" data-nombre="Nuestra historia">
+      <header class="cabecera">
+        <p class="pre">Etapa 2 · Recuerdos</p>
+        <h2>Nuestra historia</h2>
+        <p class="intro">Un álbum de recuerdos, mes a mes. Toca una foto para verla grande.</p>
+      </header>
+      <ol class="linea-tiempo" id="linea-tiempo"></ol>
+      <p class="fin-etapa" id="fin-historia">Fin de este álbum… por ahora.</p>
+    </section>
+
+    <!-- 2. Galería -->
+    <section class="etapa" data-etapa="2" data-nombre="Galería">
+      <header class="cabecera">
+        <p class="pre">Etapa 3 · Recuerdos</p>
+        <h2>Nuestra galería</h2>
+        <p class="intro">Todas nuestras fotos juntas. Filtra por mes y toca cualquiera para abrirla.</p>
+      </header>
+      <div class="filtros" role="group" aria-label="Filtrar fotos por mes" id="filtros"></div>
+      <div class="galeria" id="galeria"></div>
+      <div class="bloque-videos">
+        <h3 class="subtitulo" id="titulo-videos">Videitos</h3>
+        <p class="intro">Se reproducen solo si tú les das play.</p>
+        <div class="videos" id="videos"></div>
+      </div>
+    </section>
+
+    <!-- 3. Quiz -->
+    <section class="etapa" data-etapa="3" data-nombre="Quiz">
+      <header class="cabecera">
+        <p class="pre">Etapa 4 · Juego</p>
+        <h2>¿Cuánto sabes de nosotros?</h2>
+        <p class="intro">Responde todas las preguntas para abrir la siguiente sorpresa. No hay castigo, solo amor.</p>
+      </header>
+      <div class="quiz" id="quiz" aria-live="polite"></div>
+    </section>
+
+    <!-- 4. Tarjetas -->
+    <section class="etapa" data-etapa="4" data-nombre="Tarjetas">
+      <header class="cabecera">
+        <p class="pre">Etapa 5 · Juego</p>
+        <h2>Tarjetas escondidas</h2>
+        <p class="intro">Encuentra las parejas. Cada pareja que encuentres revela un mensaje.</p>
+      </header>
+      <p class="estado-juego" id="memoria-estado" aria-live="polite"></p>
+      <div class="memoria-zona">
+        <div class="memoria" id="memoria"></div>
+        <div class="mensajes-revelados" id="memoria-mensajes" aria-live="polite">
+          <p class="mensajes-vacio" id="mensajes-vacio">Aquí irán apareciendo los mensajes que descubras.</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- 5. Galaxia -->
+    <section class="etapa etapa-galaxia" data-etapa="5" data-nombre="Nuestra galaxia">
+      <canvas class="cielo" id="cielo" aria-hidden="true"></canvas>
+      <header class="cabecera clara">
+        <p class="pre">Etapa 6 · Una escena especial</p>
+        <h2>Nuestra galaxia</h2>
+        <p class="intro">Todo gira alrededor del centro. Toca cada planeta, las estrellas que titilan y las constelaciones de nuestros signos.</p>
+      </header>
+      <div class="galaxia" id="galaxia">
+        <div id="planetas"></div>
+        <div id="estrellas-msg"></div>
+        <div id="constelaciones"></div>
+        <div class="burbuja" id="burbuja" role="status" hidden></div>
+      </div>
+      <p class="estado-juego clara" id="galaxia-estado" aria-live="polite"></p>
+    </section>
+
+    <!-- 6. Tesoro -->
+    <section class="etapa" data-etapa="6" data-nombre="Búsqueda del tesoro">
+      <header class="cabecera">
+        <p class="pre">Etapa 7 · Juego</p>
+        <h2>Búsqueda del tesoro</h2>
+        <p class="intro">Lee la pista y busca con calma: todo está escondido en la misma playa.</p>
+      </header>
+      <div class="pista" id="pista" aria-live="polite"></div>
+      <div class="playa-marco" id="playa-marco">
+        <div class="playa" id="playa" role="group" aria-label="Escena de playa: toca los lugares"></div>
+      </div>
+      <p class="desliza" aria-hidden="true">Desliza para ver toda la playa ⟷</p>
+      <p class="estado-juego" id="tesoro-estado" aria-live="polite"></p>
+    </section>
+
+    <!-- 7. Razones -->
+    <section class="etapa" data-etapa="7" data-nombre="Razones">
+      <header class="cabecera">
+        <p class="pre">Etapa 8 · Desde el corazón</p>
+        <h2>Razones por las que te amo</h2>
+        <p class="intro">Elige un momento y toca el frasco: dentro hay más de cien mensajes para ti.</p>
+      </header>
+      <div class="momentos" id="momentos" role="group" aria-label="Elige para qué momento es el mensaje"></div>
+      <div class="frasco-zona">
+        <button class="frasco" id="frasco" aria-label="Sacar una razón del frasco"></button>
+        <div class="razon" id="razon" aria-live="polite">
+          <p class="razon-num" id="razon-num">Toca el frasco</p>
+          <p class="razon-texto" id="razon-texto">Aquí aparecerá una razón.</p>
+        </div>
+      </div>
+      <details class="todas-razones">
+        <summary>Ver todos los mensajes</summary>
+        <div id="lista-razones"></div>
+      </details>
+    </section>
+
+    <!-- 8. Cartas -->
+    <section class="etapa etapa-cartas" data-etapa="8" data-nombre="Cartas">
+      <header class="cabecera">
+        <p class="pre">Etapa 9 · Para leer despacio</p>
+        <h2>Cartas para ti</h2>
+        <p class="intro">Ábrelas en orden. Cada carta que leas desbloquea la siguiente.</p>
+      </header>
+      <div class="sobres" id="sobres"></div>
+    </section>
+
+    <!-- 9. Cierre -->
+    <section class="etapa etapa-cierre" data-etapa="9" data-nombre="Para siempre">
+      <div class="cierre-fondo" aria-hidden="true"></div>
+      <div class="cierre">
+        <p class="pre">Etapa 10 · Para siempre</p>
+        <h2 id="cierre-titulo"></h2>
+        <div class="collage" id="collage"></div>
+        <p class="mensaje-cierre" id="cierre-mensaje"></p>
+        <p class="firma" id="cierre-firma"></p>
+        <div class="acciones">
+          <button class="btn grande" id="btn-inicio">Volver al inicio</button>
+          <button class="btn suave" id="btn-reiniciar">Repetir el recorrido desde cero</button>
+        </div>
+      </div>
+      <details class="creditos">
+        <summary>Créditos de imágenes y tipografías</summary>
+        <p>Las fotos de playa, perritos, peonías, comida y espacio son ilustrativas (no son recuerdos nuestros) y vienen de Wikimedia Commons con licencias libres. Se redimensionaron y algunas se recortaron.</p>
+        <ul id="lista-creditos"></ul>
+      </details>
+    </section>
+
+  </main>
+
+  <footer class="navegacion" id="navegacion">
+    <button class="btn suave" id="btn-atras">← Anterior</button>
+    <p class="pista-nav" id="pista-nav" aria-live="polite"></p>
+    <button class="btn" id="btn-siguiente">Siguiente →</button>
+  </footer>
+
+  <!-- Visor de fotos -->
+  <div class="visor" id="visor" role="dialog" aria-modal="true" aria-label="Foto ampliada" hidden>
+    <button class="visor-cerrar btn-icono" id="visor-cerrar" aria-label="Cerrar foto">✕</button>
+    <button class="visor-flecha izq btn-icono" id="visor-ant" aria-label="Foto anterior">‹</button>
+    <figure>
+      <img id="visor-img" alt="">
+      <figcaption id="visor-texto"></figcaption>
+    </figure>
+    <button class="visor-flecha der btn-icono" id="visor-sig" aria-label="Foto siguiente">›</button>
+  </div>
+
+  <!-- Ventana de mensaje (galaxia, cartas, premios) -->
+  <div class="modal" id="modal" role="dialog" aria-modal="true" aria-labelledby="modal-titulo" hidden>
+    <div class="modal-caja" id="modal-caja">
+      <div class="modal-ilustracion" id="modal-ilustracion"></div>
+      <h3 id="modal-titulo"></h3>
+      <div id="modal-texto"></div>
+      <button class="btn" id="modal-cerrar">Guardar en mi corazón</button>
+    </div>
+  </div>
+
+  <div class="aviso-flotante" id="toast" role="status" aria-live="polite"></div>
+
+  <audio id="audio" loop preload="none"></audio>
+
+  <script src="datos.js"></script>
+  <script src="creditos.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
