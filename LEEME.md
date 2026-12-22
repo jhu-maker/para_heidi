@@ -80,4 +80,4 @@ Para cambiar algo después: edita, luego `git add -A`, `git commit -m "cambios"`
 Importante:
 - Un sitio de GitHub Pages es público: cualquiera con el enlace ve las fotos y videos. La página pide a los buscadores no indexarla, pero eso no la vuelve privada.
 - En un repositorio público también se pueden leer todos los textos (cartas, respuestas del quiz, mensajes).
-- La canción (`musica/*.mp3`) está excluida en `.gitignore` por derechos de autor; en línea sonará la cajita musical.
+- La canción (`musica/harvey-hers.mp3`) se sube con la página. Tiene derechos de autor: si GitHub pidiera retirarla, bórrala del repositorio y la página tocará la cajita musical.
